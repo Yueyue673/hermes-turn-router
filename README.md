@@ -8,9 +8,9 @@
 [![Node 20+](https://img.shields.io/badge/node-20%2B-171717.svg)](package.json)
 [![Hermes 0.20.5](https://img.shields.io/badge/Hermes-0.20.5-0e7c66.svg)](docs/compatibility.md)
 
-Hermes Turn Router is a local, cache-aware, per-turn model router for [Hermes Agent](https://github.com/NousResearch/hermes-agent). Before each Desktop turn, it chooses an allowed target and keeps that choice through queue, retry, and restart. The Gateway—not the client—decides the real provider, model, effort, and cost class.
+When you enable routing in [Hermes Agent](https://github.com/NousResearch/hermes-agent), the router chooses a target from the Gateway's allowlist before each Desktop turn. That turn keeps its target while queued, on retry, and after a restart. The Gateway maps the target to a provider, model, reasoning effort, and cost class.
 
-It does not make a classifier request, does not change the global model, and does not store prompt text in the Router ledger.
+The decision runs locally without a classifier call. Your global model setting stays in place, and the router keeps prompt text out of its ledger.
 
 [中文](README.zh-CN.md) · [Getting started](docs/getting-started.md) · [Architecture](docs/architecture.md) · [Compatibility](docs/compatibility.md) · [Troubleshooting](docs/troubleshooting.md) · [Latest release](https://github.com/Yueyue673/hermes-turn-router/releases/latest)
 
@@ -21,18 +21,18 @@ It does not make a classifier request, does not change the global model, and doe
 
 ![Hermes Turn Router deterministic replay](assets/turn-routing-demo.gif)
 
-The animation is generated from the real `routeMessage()` function: simple, technical, explicit-quality, and 360K-context cache-affinity turns, followed by the tested fail-open capability path. It contains no model-generated or hand-edited routing results.
+The animation shows the output of `routeMessage()` for a routine question, a technical request, an explicit quality request, and a turn with 360K tokens of context. The final frame shows how a message goes through when the required routing capability is unavailable.
 
 A fixed strong model spends quota on routine turns. Switching models on every turn can be worse: moving a long conversation may lose a useful prompt-cache boundary and increase latency.
 
-The router makes the decision with four inputs that belong together:
+Before switching, the router considers
 
 - message signals and the mode you chose;
 - server-allowed targets and the safety floor;
 - the live model **and reasoning effort**;
 - context size, plus the cost of switching and the effect on the cache.
 
-The incident below came from a real 691-message session. A simple explanatory turn was moved from Sol High to Luna; Luna processed roughly 388K uncached input tokens and took 30.8 seconds. Version 0.3 replays the same decision as `large_context_sticky`, keeps Sol High, and reports no switch/cache risk.
+In a 691-message session, an explanatory question triggered a switch from Sol High to Luna. Luna took 30.8 seconds to process about 388K uncached input tokens. On replay, version 0.3 returns `large_context_sticky`, keeps Sol High, and reports no cache risk from switching.
 
 ![Large-context incident replay](assets/decision-demo.svg)
 
