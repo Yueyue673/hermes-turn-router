@@ -1,11 +1,6 @@
 # Getting started
 
-Hermes Turn Router has two usable surfaces:
-
-1. the standalone policy engine and replay CLI;
-2. the version-pinned Hermes Desktop/Gateway integration.
-
-Start with the CLI if you only want to evaluate or customize routing policy. Install the Hermes bridge only after the CLI check passes.
+To try a routing decision, build the standalone CLI and run the example below. You can replay messages and change the policy without installing Hermes. To route live Desktop messages, first verify the CLI, then install the bridge for the supported Desktop/Gateway version.
 
 ## Requirements
 
